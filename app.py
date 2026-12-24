@@ -10,6 +10,7 @@ from datetime import datetime
 import plotly.express as px
 import plotly.graph_objects as go
 from src.data_preprocessing import preprocess_data
+from theme_kit import inject as inject_theme, hero, mascot_html, brand
 
 # Configuration de la page
 st.set_page_config(
@@ -22,38 +23,28 @@ st.set_page_config(
 # ── DESIGN SYSTEM HEALTH TECH MODERNE ─────────────────────────────────────────
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-    html, body, [class*="css"] {
-        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-    }
-
-    .stApp {
-        background: #14110b;
-        color: #f3e8d4;
-    }
+    /* Thème clair — palette or & crème (theme_kit) */
 
     /* En-tête Médical Premium */
     .med-header {
-        background: linear-gradient(135deg, rgba(154, 123, 79, 0.35) 0%, rgba(184, 150, 90, 0.3) 50%, rgba(157, 132, 72, 0.25) 100%);
-        border: 1px solid rgba(232, 177, 75, 0.25);
+        background: linear-gradient(135deg, rgba(243, 226, 197, 0.9) 0%, rgba(217, 188, 138, 0.55) 55%, rgba(154, 123, 79, 0.30) 100%);
+        border: 1px solid rgba(154, 123, 79, 0.35);
         border-radius: 16px;
         padding: 2rem 2.5rem;
         margin-bottom: 2rem;
-        box-shadow: 0 20px 40px -15px rgba(2, 132, 199, 0.15);
-        backdrop-filter: blur(12px);
+        box-shadow: 0 20px 40px -15px rgba(58, 44, 23, 0.18);
     }
     .med-title {
         font-size: 2.1rem;
         font-weight: 800;
-        background: linear-gradient(135deg, #e8b14b 0%, #bda178 100%);
+        background: linear-gradient(135deg, #7f633e 0%, #2a1f11 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin: 0 0 0.5rem 0;
         letter-spacing: -0.02em;
     }
     .med-subtitle {
-        color: #a59780;
+        color: #7a6a52;
         font-size: 1rem;
         margin: 0;
         line-height: 1.6;
@@ -61,46 +52,50 @@ st.markdown("""
 
     /* Cartes cliniques */
     .clinic-card {
-        background: #1c1810;
-        border: 1px solid #1f2937;
+        background: #fffdf8;
+        border: 1px solid rgba(42, 31, 17, 0.12);
         border-radius: 14px;
         padding: 1.5rem;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 10px 25px -5px rgba(58, 44, 23, 0.10);
         margin-bottom: 1.5rem;
     }
 
     /* Paliers de risque dynamiques */
     .risk-banner-low {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 78, 59, 0.25) 100%);
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 78, 59, 0.10) 100%);
         border: 1px solid #10b981;
         border-left: 6px solid #10b981;
         border-radius: 12px;
         padding: 1.25rem 1.75rem;
         margin-bottom: 1.5rem;
+        color: #2a1f11;
     }
     .risk-banner-moderate {
-        background: linear-gradient(135deg, rgba(234, 179, 8, 0.15) 0%, rgba(113, 63, 18, 0.25) 100%);
+        background: linear-gradient(135deg, rgba(234, 179, 8, 0.14) 0%, rgba(113, 63, 18, 0.10) 100%);
         border: 1px solid #eab308;
         border-left: 6px solid #eab308;
         border-radius: 12px;
         padding: 1.25rem 1.75rem;
         margin-bottom: 1.5rem;
+        color: #2a1f11;
     }
     .risk-banner-high {
-        background: linear-gradient(135deg, rgba(249, 115, 22, 0.18) 0%, rgba(154, 52, 18, 0.3) 100%);
+        background: linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, rgba(154, 52, 18, 0.10) 100%);
         border: 1px solid #f97316;
         border-left: 6px solid #f97316;
         border-radius: 12px;
         padding: 1.25rem 1.75rem;
         margin-bottom: 1.5rem;
+        color: #2a1f11;
     }
     .risk-banner-critical {
-        background: linear-gradient(135deg, rgba(239, 68, 68, 0.22) 0%, rgba(127, 29, 29, 0.35) 100%);
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(127, 29, 29, 0.10) 100%);
         border: 1px solid #ef4444;
         border-left: 6px solid #ef4444;
         border-radius: 12px;
         padding: 1.25rem 1.75rem;
         margin-bottom: 1.5rem;
+        color: #2a1f11;
     }
 
     /* Badges */
@@ -116,8 +111,8 @@ st.markdown("""
 
     /* Presets cliniques */
     .preset-box {
-        background: #27221a;
-        border: 1px solid #334155;
+        background: #fffdf8;
+        border: 1px solid rgba(42, 31, 17, 0.12);
         border-radius: 12px;
         padding: 1rem;
         margin-bottom: 1.5rem;
@@ -127,51 +122,33 @@ st.markdown("""
     [data-testid="stSidebarNav"] {
         display: none;
     }
-    [data-testid="stAppViewContainer"] {
-        background:
-            radial-gradient(ellipse at 90% 0%, rgba(20, 184, 166, .10), transparent 34%),
-            #14110b;
-    }
-    [data-testid="stSidebar"] {
-        background: #1c1810;
-        border-right: 1px solid #203446;
-    }
-    [data-testid="stSidebar"] h2,
-    [data-testid="stSidebar"] h3 {
-        color: #b9f2e7 !important;
-    }
-    [data-testid="stMetric"] {
-        background: #1c1810;
-        border: 1px solid #3a3226;
-        border-radius: 10px;
-        padding: .9rem 1rem;
-    }
     [data-testid="stMetricLabel"] {
-        color: #9bb7c3;
+        color: #7a6a52;
         font-size: .74rem;
         text-transform: uppercase;
         letter-spacing: .06em;
     }
     [data-testid="stRadio"] [role="radiogroup"] {
         gap: .45rem;
-        background: #1c1810;
-        border: 1px solid #3a3226;
+        background: #fffdf8;
+        border: 1px solid rgba(42, 31, 17, 0.12);
         border-radius: 10px;
         padding: .5rem;
     }
     [data-testid="stRadio"] [role="radiogroup"] label {
-        background: #27221a;
-        border: 1px solid #274354;
+        background: #fbf6ea;
+        border: 1px solid rgba(154, 123, 79, 0.30);
         border-radius: 7px;
         padding: .55rem .9rem;
+        color: #2a1f11;
     }
     [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
-        background: #33270f;
-        border-color: #2dd4bf;
-        color: #eafffb;
+        background: #f3e2c5;
+        border-color: #9a7b4f;
+        color: #2a1f11;
     }
     .clinical-nav-label {
-        color: #7dd3c7;
+        color: #8a6a2f;
         font-size: .75rem;
         font-weight: 750;
         letter-spacing: .14em;
@@ -179,12 +156,15 @@ st.markdown("""
         margin: 0 0 .3rem .1rem;
     }
     [data-testid="stPlotlyChart"] {
-        border: 1px solid #203746;
+        border: 1px solid rgba(42, 31, 17, 0.12);
         border-radius: 10px;
         overflow: hidden;
     }
 </style>
 """, unsafe_allow_html=True)
+
+# Thème unifié "or & crème" (design system + hero).
+inject_theme()
 
 
 # ── FONCTIONS D'ÉVALUATION ET VISUALISATION ────────────────────────────────────
@@ -314,11 +294,11 @@ def plot_risk_gauge(prob: float, tier_color: str) -> go.Figure:
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=pct,
-        number={'suffix': "%", 'font': {'size': 38, 'color': '#ffffff', 'family': 'Plus Jakarta Sans'}},
+        number={'suffix': "%", 'font': {'size': 38, 'color': '#2a1f11', 'family': 'Inter'}},
         gauge={
-            'axis': {'range': [0, 100], 'tickwidth': 1, 'tickcolor': "#475569"},
+            'axis': {'range': [0, 100], 'tickwidth': 1, 'tickcolor': "#7a6a52"},
             'bar': {'color': tier_color, 'thickness': 0.3},
-            'bgcolor': "#1e293b",
+            'bgcolor': "#fffdf8",
             'borderwidth': 0,
             'steps': [
                 {'range': [0, 25], 'color': "rgba(16, 185, 129, 0.25)"},
@@ -327,14 +307,14 @@ def plot_risk_gauge(prob: float, tier_color: str) -> go.Figure:
                 {'range': [75, 100], 'color': "rgba(239, 68, 68, 0.3)"}
             ],
             'threshold': {
-                'line': {'color': "#ffffff", 'width': 3},
+                'line': {'color': "#9a7b4f", 'width': 3},
                 'thickness': 0.8,
                 'value': pct
             }
         }
     ))
     fig.update_layout(
-        template="plotly_dark",
+        template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         height=220,
@@ -375,8 +355,8 @@ def plot_cardio_radar(raw_data: dict) -> go.Figure:
         line=dict(color='#10b981', dash='dash', width=1.5)
     ))
     fig.update_layout(
-        polar=dict(radialaxis=dict(visible=True, range=[0, 100], color="#94a3b8")),
-        template="plotly_dark",
+        polar=dict(radialaxis=dict(visible=True, range=[0, 100], color="#7a6a52")),
+        template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         height=320,
@@ -401,7 +381,7 @@ def plot_shap_waterfall(df_contribs):
         title="<b>Explicabilité SHAP — Impact de chaque facteur clinique sur le diagnostic</b>",
         xaxis_title="Contribution au risque (+ augmente le risque | - facteur protecteur)",
         yaxis_title="Paramètre physiologique",
-        template="plotly_dark",
+        template="plotly_white",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         height=350,
@@ -410,9 +390,18 @@ def plot_shap_waterfall(df_contribs):
     return fig
 
 
+# ── HERO ─────────────────────────────────────────────────────────────────────
+st.markdown(hero(
+    kicker="CARDIOLOGIE · SHAP · PRÉVENTION",
+    title="Évaluation clinique du risque <span>cardiovasculaire</span>",
+    subtitle="Aide à la décision combinant apprentissage automatique, explications SHAP et simulation de mesures préventives.",
+    mascot=mascot_html("heart", "Vos données restent anonymes"),
+    highlight="cardiovasculaire",
+), unsafe_allow_html=True)
+
 # ── NAVIGATION ────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("### Espace clinique")
+    st.markdown(brand("Cardio", "SOTA", "Diagnostic · SHAP · Prévention"), unsafe_allow_html=True)
     st.caption("Évaluation préventive · aide à la décision")
 
 st.markdown('<div class="clinical-nav-label">Parcours clinique</div>', unsafe_allow_html=True)
@@ -556,7 +545,7 @@ if page == "Prédiction Clinique":
                 <span class="badge-pill" style="background: {tier['badge_bg']}; color: {tier['color']}; border: 1px solid {tier['color']};">
                     {tier['level']}
                 </span>
-                <span style="font-weight: 700; color: #94a3b8; font-size: 0.9rem;">Classification Clinique IA</span>
+                <span style="font-weight: 700; color: #7a6a52; font-size: 0.9rem;">Classification Clinique IA</span>
             </div>
             <h2 style="color: {tier['color']}; margin: 0.25rem 0 0.5rem 0; font-size: 1.6rem; font-weight: 800;">
                 {tier['title']}
@@ -564,7 +553,7 @@ if page == "Prédiction Clinique":
             <p style="color: #cbd5e1; font-size: 1.05rem; margin: 0 0 0.75rem 0;">
                 {tier['desc']}
             </p>
-            <div style="background: rgba(0,0,0,0.25); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.95rem; color: #f8fafc;">
+            <div style="background: #fbf4e6; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.95rem; color: #2a1f11;">
                 <b>Recommandation médicale :</b> {tier['action']}
             </div>
         </div>
@@ -586,7 +575,7 @@ if page == "Prédiction Clinique":
             ecart = abs(probability - framingham_prob) * 100
             st.metric("Écart avec l’estimation clinique", f"{ecart:.1f} points", delta="Bonne concordance" if ecart < 15 else "Écart important", delta_color="normal" if ecart < 15 else "inverse")
             st.markdown(f"""
-            <div style="background: #1e293b; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem; color: #94a3b8; margin-top: 0.5rem;">
+            <div style="background: #fbf6ea; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem; color: #7a6a52; margin-top: 0.5rem;">
                 Le modèle affine l’évaluation en analysant conjointement les mesures électrocardiographiques et la réponse à l’effort.
             </div>
             """, unsafe_allow_html=True)
@@ -698,10 +687,10 @@ elif page == "Visualisation des Données":
         )
         col_v1, col_v2 = st.columns(2)
         with col_v1:
-            fig_hist = px.histogram(df_plot, x="age", color="Statut", barmode="overlay", title="Répartition des âges selon le statut cardiovasculaire", labels={"age": "Âge", "Statut": "Statut clinique", "count": "Nombre de personnes"}, template="plotly_dark", color_discrete_sequence=["#10b981", "#ef4444"])
+            fig_hist = px.histogram(df_plot, x="age", color="Statut", barmode="overlay", title="Répartition des âges selon le statut cardiovasculaire", labels={"age": "Âge", "Statut": "Statut clinique", "count": "Nombre de personnes"}, template="plotly_white", color_discrete_sequence=["#10b981", "#ef4444"])
             st.plotly_chart(fig_hist, use_container_width=True)
         with col_v2:
-            fig_scatter = px.scatter(df_plot, x="cholesterol", y="resting bp s", color="Statut", title="Pression artérielle selon le cholestérol", labels={"cholesterol": "Cholestérol", "resting bp s": "Pression artérielle au repos", "Statut": "Statut clinique"}, template="plotly_dark", color_discrete_sequence=["#10b981", "#ef4444"])
+            fig_scatter = px.scatter(df_plot, x="cholesterol", y="resting bp s", color="Statut", title="Pression artérielle selon le cholestérol", labels={"cholesterol": "Cholestérol", "resting bp s": "Pression artérielle au repos", "Statut": "Statut clinique"}, template="plotly_white", color_discrete_sequence=["#10b981", "#ef4444"])
             st.plotly_chart(fig_scatter, use_container_width=True)
     except Exception as e:
         st.info("Données de cohorte en cours de chargement...")

@@ -1,6 +1,8 @@
 import streamlit as st
+from theme_kit import inject as inject_theme
 
 st.set_page_config(page_title="Aide et recommandations", page_icon="ℹ")
+inject_theme()
 
 st.title("Aide et recommandations")
 

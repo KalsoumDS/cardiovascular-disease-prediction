@@ -1,4 +1,5 @@
 import streamlit as st
+from theme_kit import inject as inject_theme
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -10,6 +11,7 @@ from sklearn.metrics import confusion_matrix, roc_curve, auc
 import os
 
 st.set_page_config(page_title="Analyse des données et des modèles", page_icon="", layout="wide")
+inject_theme()
 
 # Chargement des données et des résultats
 try:
