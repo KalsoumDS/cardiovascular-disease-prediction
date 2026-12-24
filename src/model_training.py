@@ -1,6 +1,6 @@
 import pandas as pd
 import numpy as np
-from sklearn.linear_model import LogisticRegression, LinearRegression
+from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -42,7 +42,7 @@ def plot_roc_curve(y_true, y_prob, model_name):
     """Visualise la courbe ROC"""
     fpr, tpr, _ = roc_curve(y_true, y_prob)
     auc_score = roc_auc_score(y_true, y_prob)
-    
+
     plt.figure(figsize=(8, 6))
     plt.plot(fpr, tpr, label=f'AUC = {auc_score:.2f}')
     plt.plot([0, 1], [0, 1], 'k--')
@@ -56,7 +56,7 @@ def plot_roc_curve(y_true, y_prob, model_name):
 def plot_precision_recall_curve(y_true, y_prob, model_name):
     """Visualise la courbe Précision-Rappel"""
     precision, recall, _ = precision_recall_curve(y_true, y_prob)
-    
+
     plt.figure(figsize=(8, 6))
     plt.plot(recall, precision)
     plt.xlabel('Rappel')
@@ -68,14 +68,14 @@ def plot_precision_recall_curve(y_true, y_prob, model_name):
 def plot_learning_curve(model, X, y, model_name):
     """Visualise la courbe d'apprentissage"""
     train_sizes, train_scores, test_scores = learning_curve(
-        model, X, y, cv=5, n_jobs=-1, 
+        model, X, y, cv=5, n_jobs=-1,
         train_sizes=np.linspace(0.1, 1.0, 10))
-    
+
     train_mean = np.mean(train_scores, axis=1)
     train_std = np.std(train_scores, axis=1)
     test_mean = np.mean(test_scores, axis=1)
     test_std = np.std(test_scores, axis=1)
-    
+
     plt.figure(figsize=(10, 6))
     plt.plot(train_sizes, train_mean, label='Score d\'entraînement')
     plt.fill_between(train_sizes, train_mean - train_std, train_mean + train_std, alpha=0.1)
@@ -98,12 +98,12 @@ def train_and_evaluate_models(X_train, X_test, y_train, y_test):
         'Random Forest': RandomForestClassifier(random_state=42),
         'KMeans': KMeans(n_clusters=2, random_state=42)
     }
-    
+
     results = []
-    
+
     for name, model in models.items():
         print(f"\nEntraînement du modèle: {name}")
-        
+
         if name == 'KMeans':
             # Pour KMeans, nous utilisons une approche différente
             model.fit(X_train)
@@ -118,13 +118,13 @@ def train_and_evaluate_models(X_train, X_test, y_train, y_test):
                 y_prob = model.predict_proba(X_test)[:, 1]
             else:
                 y_prob = None
-        
+
         # Calcul des métriques
         accuracy = accuracy_score(y_test, y_pred)
         precision = precision_score(y_test, y_pred)
         recall = recall_score(y_test, y_pred)
         f1 = f1_score(y_test, y_pred)
-        
+
         # Validation croisée
         if name != 'KMeans':
             cv_scores = cross_val_score(model, X_train, y_train, cv=5)
@@ -133,7 +133,7 @@ def train_and_evaluate_models(X_train, X_test, y_train, y_test):
         else:
             cv_mean = np.nan
             cv_std = np.nan
-        
+
         # Visualisations
         plot_confusion_matrix(y_test, y_pred, name)
         if y_prob is not None:
@@ -141,7 +141,7 @@ def train_and_evaluate_models(X_train, X_test, y_train, y_test):
             plot_precision_recall_curve(y_test, y_prob, name)
         if name != 'KMeans':
             plot_learning_curve(model, X_train, y_train, name)
-        
+
         results.append({
             'Modèle': name,
             'Accuracy': accuracy,
@@ -151,14 +151,14 @@ def train_and_evaluate_models(X_train, X_test, y_train, y_test):
             'CV Mean': cv_mean,
             'CV Std': cv_std
         })
-        
+
         # Sauvegarde du modèle
         joblib.dump(model, f'models/{name.lower().replace(" ", "_")}_model.joblib')
-        
+
         # Visualisation des résultats pour les modèles appropriés
         if name in ['Arbre de Décision', 'Random Forest']:
             plot_feature_importance(model, X_train.columns, name)
-    
+
     return pd.DataFrame(results)
 
 def plot_feature_importance(model, feature_names, model_name):
@@ -166,7 +166,7 @@ def plot_feature_importance(model, feature_names, model_name):
     if hasattr(model, 'feature_importances_'):
         importance = model.feature_importances_
         indices = np.argsort(importance)[::-1]
-        
+
         plt.figure(figsize=(12, 8))
         plt.title(f'Importance des variables — {MODEL_LABELS_FR.get(model_name, model_name)}')
         plt.bar(range(len(importance)), importance[indices])
@@ -201,7 +201,7 @@ def plot_results(results_df):
         'F1-Score': 'Score F1',
     }
     metrics = list(metric_labels)
-    
+
     plt.figure(figsize=(15, 10))
     for i, metric in enumerate(metrics, 1):
         plt.subplot(2, 2, i)
@@ -217,19 +217,19 @@ if __name__ == "__main__":
     df = load_data('data/data.csv')
     df_processed = preprocess_data(df, is_training=True)
     X_train, X_test, y_train, y_test = split_data(df_processed)
-    
+
     # Sauvegarder la liste des colonnes
     pd.Series(X_train.columns).to_csv('reports/feature_columns.csv', index=False)
-    
+
     # Entraînement et évaluation des modèles
     results = train_and_evaluate_models(X_train, X_test, y_train, y_test)
-    
+
     # Affichage des résultats
     print("\nRésultats détaillés:")
     print(results)
-    
+
     # Visualisation des résultats
     plot_results(results)
-    
+
     # Sauvegarde des résultats
     results.to_csv('reports/model_results.csv', index=False)

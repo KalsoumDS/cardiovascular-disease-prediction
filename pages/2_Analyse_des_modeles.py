@@ -2,12 +2,7 @@ import streamlit as st
 from theme_kit import inject as inject_theme
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 import plotly.express as px
-import plotly.figure_factory as ff
-import joblib
-from sklearn.metrics import confusion_matrix, roc_curve, auc
 import os
 
 st.set_page_config(page_title="Analyse des données et des modèles", page_icon="", layout="wide")
@@ -17,29 +12,29 @@ inject_theme()
 try:
     results_df = pd.read_csv('reports/model_results.csv')
     df = pd.read_csv('data/data.csv')
-    
+
     # Création d'onglets pour séparer l'analyse des données et l'analyse des modèles
     tab1, tab2 = st.tabs(["Analyse des relations", "Performance des modèles"])
-    
+
     with tab1:
         st.title("Analyse des relations avec la variable cible")
-        
+
         # Section 1: Distribution de la Variable Cible
         st.header("1. Répartition de la variable cible")
         col1, col2 = st.columns(2)
-        
+
         with col1:
             target_counts = df['target'].value_counts()
             st.metric("Cas sans maladie", target_counts[0])
             st.metric("Cas avec maladie", target_counts[1])
-        
+
         with col2:
             target_dist = df['target'].value_counts(normalize=True)
-            fig_target = px.pie(values=target_dist.values, 
+            fig_target = px.pie(values=target_dist.values,
                               names=["Absence de maladie", "Maladie cardiovasculaire"],
                               title="Répartition des classes")
             st.plotly_chart(fig_target)
-        
+
         # Section 2: Corrélations avec la Variable Cible
         st.header("2. Corrélations avec la variable cible")
         feature_labels = {
@@ -66,7 +61,7 @@ try:
                          labels={'x': 'Variables', 'y': 'Coefficient de corrélation'})
         fig_corr.update_layout(showlegend=False)
         st.plotly_chart(fig_corr, use_container_width=True)
-        
+
         # Interprétation spécifique
         st.subheader("Interprétation des corrélations avec la variable cible")
         st.markdown("""
@@ -75,10 +70,10 @@ try:
 - Cela signifie que les variables liées à l’électrocardiogramme et à la douleur thoracique sont les plus informatives pour prédire la maladie cardiovasculaire dans cette base.
 - Le cholestérol et la fréquence cardiaque maximale, bien que médicalement pertinents, distinguent peu les classes dans ce jeu de données.
 """)
-        
+
         # Section 3: Analyse Détaillée des Relations
         st.header("3. Analyse détaillée des relations")
-        
+
         # Sélection de variable
         numeric_cols = df.select_dtypes(include=['float64', 'int64']).columns
         selected_var = st.selectbox(
@@ -86,9 +81,9 @@ try:
             [col for col in numeric_cols if col != 'target'],
             format_func=lambda col: feature_labels.get(col, col),
         )
-        
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             # Box plot
             df_plot = df.assign(Statut=df["target"].map({0: "Sans maladie", 1: "Maladie cardiovasculaire"}))
@@ -97,7 +92,7 @@ try:
                            labels={'Statut': 'Statut clinique',
                                  'y': feature_labels.get(selected_var, selected_var)})
             st.plotly_chart(fig_box)
-            
+
             # Statistiques descriptives
             st.subheader("Statistiques descriptives")
             stats_df = df.groupby('target')[selected_var].describe()
@@ -109,7 +104,7 @@ try:
             })
             stats_df.columns.name = feature_labels.get(selected_var, selected_var)
             st.dataframe(stats_df)
-            
+
             # Interprétation spécifique pour le box plot
             if selected_var == "age":
                 st.markdown("""
@@ -122,7 +117,7 @@ try:
 - Les deux sexes sont représentés, mais il y a plus d'hommes (1) que de femmes (0) dans la base.
 - La maladie cardiaque touche les deux sexes, sans différence majeure visible dans la distribution.
 """)
-        
+
         with col2:
             # Histogramme
             fig_hist = px.histogram(df_plot, x=selected_var, color='Statut',
@@ -133,16 +128,16 @@ try:
                                   barmode='overlay')
             fig_hist.update_layout(showlegend=True)
             st.plotly_chart(fig_hist)
-            
+
             # Test statistique
             group0 = df[df['target'] == 0][selected_var]
             group1 = df[df['target'] == 1][selected_var]
             stat, p_value = np.mean(group0), np.mean(group1)
             st.metric("Différence des moyennes", f"{stat - p_value:.2f}")
-    
+
     with tab2:
         st.title("Analyse des performances des modèles")
-        
+
         # Section 1: Vue d'ensemble des performances
         st.header("1. Comparaison globale des modèles")
         metric_labels = {
@@ -156,16 +151,16 @@ try:
             default=['Accuracy'],
             format_func=lambda metric: metric_labels[metric],
         )
-        
+
         if metrics:
-            fig = px.bar(results_df, 
-                        x='Modèle', 
+            fig = px.bar(results_df,
+                        x='Modèle',
                         y=metrics,
                         barmode='group',
                         title="Comparaison des performances des modèles",
                         labels={**metric_labels, "Modèle": "Modèle", "value": "Score"})
             st.plotly_chart(fig, use_container_width=True)
-        
+
         # Section 2: Analyse détaillée par modèle
         st.header("2. Analyse détaillée par modèle")
         model_choice = st.selectbox(
@@ -181,22 +176,22 @@ try:
                 "KMeans": "K-moyennes",
             }.get(model, model),
         )
-        
+
         if model_choice:
             model_name = model_choice.lower().replace(" ", "_")
-            
+
             # Métriques principales
             st.subheader("Indicateurs de performance")
             model_metrics = results_df[results_df['Modèle'] == model_choice].iloc[0]
             col1, col2 = st.columns(2)
-            
+
             with col1:
                 st.metric("Exactitude", f"{model_metrics['Accuracy']:.3f}")
                 st.metric("Précision", f"{model_metrics['Precision']:.3f}")
-            
+
             with col2:
                 st.metric("Rappel", f"{model_metrics['Recall']:.3f}")
-            
+
             # Interprétation des métriques pour la régression logistique
             if model_choice == "Régression Logistique":
                 st.markdown("""
@@ -205,7 +200,7 @@ try:
 - Parmi les cas prédits comme "maladie", 86,8 % sont réellement malades (précision).
 - Il détecte 90,1 % des vrais cas de maladie (rappel).
 """)
-            
+
             # Interprétation des métriques pour la random forest
             if model_choice == "Random Forest":
                 st.markdown("""
@@ -214,10 +209,10 @@ try:
 - Parmi les cas prédits comme "maladie", 94,1 % sont réellement malades (précision).
 - Il détecte 96,9 % des vrais cas de maladie (rappel).
 """)
-            
+
             # Visualisations
             col1, col2 = st.columns(2)
-            
+
             with col1:
                 confusion_matrix_path = f'confusion_matrix_{model_name}.png'
                 if os.path.exists(confusion_matrix_path):
@@ -233,7 +228,7 @@ try:
 - 4 faux négatifs (prédits sains, mais réellement malades)
 - Le modèle fait très peu d'erreurs, surtout sur les cas de maladie (seulement 4 faux négatifs).
 """)
-                
+
                 roc_curve_path = f'roc_curve_{model_name}.png'
                 if os.path.exists(roc_curve_path):
                     st.subheader("Courbe ROC")
@@ -245,7 +240,7 @@ try:
 - L'aire sous la courbe (AUC = 0.97) est excellente.
 - Le modèle distingue très bien les malades des non malades.
 """)
-            
+
             with col2:
                 pr_curve_path = f'precision_recall_{model_name}.png'
                 if os.path.exists(pr_curve_path):
@@ -258,7 +253,7 @@ try:
 - La courbe reste très élevée, ce qui montre que le modèle garde une excellente précision même quand il cherche à détecter un maximum de malades.
 - Le modèle est performant pour minimiser à la fois les faux positifs et les faux négatifs.
 """)
-                
+
                 learning_curve_path = f'learning_curve_{model_name}.png'
                 if os.path.exists(learning_curve_path):
                     st.subheader("Courbe d'Apprentissage")
@@ -270,7 +265,7 @@ try:
 - Les scores d'entraînement et de validation sont très proches, ce qui montre que le modèle n'est pas en sur-apprentissage.
 - Le score de validation augmente avec la taille de l'échantillon, ce qui indique que le modèle bénéficie de plus de données.
 """)
-            
+
             # Importance des caractéristiques pour les modèles appropriés
             if model_choice in ['Arbre de Décision', 'Random Forest']:
                 feature_importance_path = f'feature_importance_{model_name}.png'
@@ -286,4 +281,4 @@ try:
 """)
 
 except FileNotFoundError:
-    st.error("Les fichiers nécessaires ne sont pas disponibles. Veuillez d'abord exécuter l'entraînement des modèles.") 
+    st.error("Les fichiers nécessaires ne sont pas disponibles. Veuillez d'abord exécuter l'entraînement des modèles.")

@@ -1,6 +1,5 @@
 import pandas as pd
 import numpy as np
-from sklearn.preprocessing import StandardScaler
 
 # Charger les données existantes
 df_existing = pd.read_csv('Base de donnée ML.csv')
@@ -36,4 +35,4 @@ combined_df = pd.concat([df_existing, new_data], ignore_index=True)
 # Sauvegarder le nouveau fichier
 combined_df.to_csv('Base de donnée ML.csv', index=False)
 
-print(f"Données générées avec succès. Nouveau nombre total d'observations : {len(combined_df)}") 
+print(f"Données générées avec succès. Nouveau nombre total d'observations : {len(combined_df)}")

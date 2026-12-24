@@ -220,20 +220,31 @@ def compute_framingham_risk(age: int, sex: int, sbp: float, chol: float, smoker:
     """Score de risque simplifié inspiré de Framingham / SCORE2 européen pour benchmark classique."""
     points = 0
     # Âge
-    if age > 60: points += 7
-    elif age > 50: points += 5
-    elif age > 40: points += 3
+    if age > 60:
+        points += 7
+    elif age > 50:
+        points += 5
+    elif age > 40:
+        points += 3
     # Sexe (Homme = 1)
-    if sex == 1: points += 3
+    if sex == 1:
+        points += 3
     # Tension
-    if sbp >= 160: points += 5
-    elif sbp >= 140: points += 3
-    elif sbp >= 130: points += 1
+    if sbp >= 160:
+        points += 5
+    elif sbp >= 140:
+        points += 3
+    elif sbp >= 130:
+        points += 1
     # Cholestérol
-    if chol >= 280: points += 4
-    elif chol >= 240: points += 2
-    elif chol >= 200: points += 1
-    if smoker == 1: points += 4
+    if chol >= 280:
+        points += 4
+    elif chol >= 240:
+        points += 2
+    elif chol >= 200:
+        points += 1
+    if smoker == 1:
+        points += 4
 
     prob = 1.0 / (1.0 + np.exp(-(points - 10) / 4.0))
     return float(np.clip(prob, 0.05, 0.95))
@@ -438,7 +449,7 @@ if page == "Prédiction Clinique":
     # ── Presets Cliniques en 1 Clic ──
     st.markdown("##### Profils de démonstration")
     p_col1, p_col2, p_col3, p_col4 = st.columns(4)
-    
+
     if 'preset_loaded' not in st.session_state:
         st.session_state.preset_loaded = False
 
@@ -574,7 +585,7 @@ if page == "Prédiction Clinique":
             st.markdown("#####  Concordance Diagnostique")
             ecart = abs(probability - framingham_prob) * 100
             st.metric("Écart avec l’estimation clinique", f"{ecart:.1f} points", delta="Bonne concordance" if ecart < 15 else "Écart important", delta_color="normal" if ecart < 15 else "inverse")
-            st.markdown(f"""
+            st.markdown("""
             <div style="background: #fbf6ea; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem; color: #7a6a52; margin-top: 0.5rem;">
                 Le modèle affine l’évaluation en analysant conjointement les mesures électrocardiographiques et la réponse à l’effort.
             </div>
@@ -692,7 +703,7 @@ elif page == "Visualisation des Données":
         with col_v2:
             fig_scatter = px.scatter(df_plot, x="cholesterol", y="resting bp s", color="Statut", title="Pression artérielle selon le cholestérol", labels={"cholesterol": "Cholestérol", "resting bp s": "Pression artérielle au repos", "Statut": "Statut clinique"}, template="plotly_white", color_discrete_sequence=["#10b981", "#ef4444"])
             st.plotly_chart(fig_scatter, use_container_width=True)
-    except Exception as e:
+    except Exception:
         st.info("Données de cohorte en cours de chargement...")
 
 
